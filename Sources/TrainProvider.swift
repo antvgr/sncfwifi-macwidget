@@ -30,6 +30,8 @@ struct TrainProviderDescriptor {
     /// `ombord.info` pointe sur le routeur du train ; sans ce contrôle, une API joignable
     /// depuis l'internet public afficherait un train fantôme.
     var requiresPrivateAPIHost: Bool = false
+    /// Pictogramme SF Symbols de l'en-tête quand la compagnie n'a pas de logo.
+    var symbolName: String = "tram.fill"
 }
 
 /// Ce dont les notifications avant arrivée ont besoin, quel que soit le réseau.
@@ -130,7 +132,8 @@ enum TrainProviders {
         EurostarDataSource(),
         ICEDataSource(),
         LyriaDataSource(),
-        NomadDataSource()
+        NomadDataSource(),
+        AirFranceDataSource()
     ]
 
     static func source(forSSID ssid: String) -> TrainDataSource? {
