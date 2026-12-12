@@ -179,7 +179,7 @@ private struct HeaderView: View {
                         // Le nom disparaît du texte : on le conserve pour VoiceOver.
                         .accessibilityLabel(state.provider.displayName)
                 } else {
-                    Image(systemName: "tram.fill")
+                    Image(systemName: state.provider.symbolName)
                         .font(.system(size: 18))
                         .foregroundColor(state.provider.accent)
                 }

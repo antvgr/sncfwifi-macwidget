@@ -8,9 +8,9 @@ Un widget pour la barre de menus macOS qui exploite l'API du portail WiFi de vot
 afficher en temps réel les informations de votre trajet : gare suivante, vitesse, retard,
 données mobiles, etc.
 
-Quatre réseaux embarqués sont pris en charge et détectés automatiquement — **WiFi SNCF**, **WiFi
-Eurostar** (transmanche et continental), **WIFIonICE** (Deutsche Bahn) et **WiFi TGV Lyria**
-(Paris ↔ Suisse). Ils n'exposent pas les mêmes données : le tableau des [réseaux pris en charge](#réseaux-wifi-pris-en-charge-) détaille ce
+Plusieurs réseaux embarqués sont pris en charge et détectés automatiquement — **WiFi SNCF**, **WiFi
+Eurostar** (transmanche et continental), **WIFIonICE** (Deutsche Bahn), **WiFi TGV Lyria**
+(Paris ↔ Suisse) et même le **WiFi Air France** à bord des avions (liaison Starlink). Ils n'exposent pas les mêmes données : le tableau des [réseaux pris en charge](#réseaux-wifi-pris-en-charge-) détaille ce
 qui est disponible dans chaque train.
 
 ---
@@ -40,6 +40,7 @@ système 5 / 10 / 15 min avant l'arrivée, notification de changement de voie.
 | **WiFi Eurostar** | Eurostar transmanche (Londres ↔ Paris / Bruxelles / Amsterdam) et Eurostar continental (ex-Thalys) | `ombord.info` (Icomera) | ❌² | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ (lien montant³) | ❌ |
 | **WIFIonICE** | ICE (Deutsche Bahn) | `iceportal.de` | ✅ | ✅ | ✅ | ✅ | ❌ | ❌⁵ | ✅ **+ prévision** | ✅ |
 | **WiFi TGV Lyria** | TGV Lyria (Paris ↔ Suisse) | `wifi.tgv-lyria.com` (Moment/21Net) | ✅ desserte, ⚠️ retard⁷ | ❌ | ✅ | ✅ | ❌ | ❌⁶ | ✅ (0…5) | ❌ |
+| **WiFi Air France** | Avions Air France (liaison Starlink) | `wifi.airfrance.com` + `freewifi.airfrance.com` | ✅ départ → arrivée⁸ | ❌ | ✅ (déduite⁹) | ✅ | ❌ | ❌ | ❌ | ❌ |
 
 <sub>¹ La position GPS sert à détecter l'arrêt en gare, elle n'est pas affichée. ·
 ² L'API du portail n'expose aucune donnée de trajet, voir ci-dessous. ·
@@ -50,7 +51,11 @@ confirmer. ·
 ⁵ Le WiFi des ICE est sans quota : l'API n'expose aucun compteur. ·
 ⁶ Le portail Lyria n'expose aucun compteur de données. ·
 ⁷ Les horaires servis sont ceux du sillon théorique : sur la rame observée ils n'ont jamais
-été réactualisés, voir ci-dessous.</sub>
+été réactualisés, voir ci-dessous. ·
+⁸ Un vol n'a que deux étapes : la timeline compte le départ et l'arrivée, avec retard, ETA et
+notification avant l'arrivée. ·
+⁹ L'API ne publie pas la vitesse (`horizontalVelocity` reste à 0) : elle est calculée entre deux
+positions successives, donc disponible à partir du deuxième cycle.</sub>
 
 ### 🇫🇷 WiFi SNCF — TGV INOUI, Intercités
 
@@ -202,6 +207,38 @@ théorique.
 > ⚠️ Le portail est un Next.js qui **répond 200 avec sa page d'accueil pour tout chemin inconnu** :
 > un code HTTP ne prouve rien, chaque réponse doit être validée sur son contenu. Les chemins
 > exigent aussi leur **slash final**, faute de quoi le serveur répond 308.
+
+### ✈️ WiFi Air France — à bord des avions
+
+Le WiFi des avions Air France passe par une liaison **Starlink**. Deux services sont lus, sans
+aucune authentification :
+
+SSID : non relevé, le réseau est reconnu par sa sonde (le routeur de bord n'existe qu'en vol).
+
+<p align="center">
+  <img src="img/airfrance-panel.png" width="42%" />
+  &nbsp;&nbsp;
+  <img src="img/airfrance-menubar.png" width="22%" />
+</p>
+
+| Endpoint | Contenu utilisé |
+|---|---|
+| `GET https://wifi.airfrance.com/starlinkrouter/diagnostics` | position GPS précise (latitude, longitude, **altitude en mètres**) et état de l'antenne |
+| `GET https://wifi.airfrance.com/starlinkrouter/sandbox-client` | `clientId` et `routerId` de l'appareil, exigés par le portail |
+| `GET https://freewifi.airfrance.com/ach/api/flightdata?cb=1&clientId=…&routerId=…` | numéro de vol, phase (`AIRBORNE`…), départ et arrivée estimés (UTC en millisecondes) |
+| `GET https://freewifi.airfrance.com/ach/api/payload/flightstatusdetails?…` | aéroports, horaires prévus et estimés (heure locale), avancement en %, appareil et immatriculation |
+
+Le routeur n'est joignable qu'à bord ; le portail, lui, est hébergé sur Internet. Sans
+`clientId` et `routerId` il répond **200 mais à vide** (numéro de vol vide, `PAYLOAD_NOT_FOUND`) :
+il faut donc appeler `sandbox-client` d'abord.
+
+> ⚠️ **Akamai bloque `curl`.** Le portail est protégé par un filtre d'empreinte TLS : `curl` reçoit
+> un reset de flux HTTP/2, tandis que `URLSession` (la pile réseau de Safari) passe. Pour explorer
+> ces endpoints à la main, passez par un navigateur ou un petit script Swift.
+
+Le retard est l'écart entre l'heure d'arrivée estimée et l'heure prévue. L'avancement vient de
+`completionPercentage`. Quand le portail est injoignable, le widget retombe sur la seule position
+du routeur (altitude et coordonnées, sans vol).
 
 ### Comment le réseau est détecté
 
