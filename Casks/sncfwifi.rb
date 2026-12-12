@@ -4,7 +4,7 @@ cask "sncfwifi" do
 
   url "https://github.com/antvgr/sncfwifi-macwidget/releases/latest/download/SNCFWifi.zip"
   name "SNCFWifi"
-  desc "Menu bar widget showing real-time TGV Inoui journey info from the train WiFi API"
+  desc "Menu bar widget showing live journey info from onboard train and plane WiFi"
   homepage "https://github.com/antvgr/sncfwifi-macwidget"
 
   depends_on macos: :big_sur

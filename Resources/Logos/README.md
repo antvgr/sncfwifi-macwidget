@@ -40,8 +40,8 @@ de code.
 
 ## Ajouter une compagnie
 
-1. Ajouter le réseau comme décrit dans la section « Ajouter un réseau » du README : un
-   `TrainDataSource` avec son descripteur (`id`, `displayName`, SSID), inscrit dans
+1. Ajouter le réseau comme décrit dans [`docs/ajouter-un-reseau.md`](../../docs/ajouter-un-reseau.md) :
+   un `TrainDataSource` avec son descripteur (`id`, `displayName`, SSID), inscrit dans
    `TrainProviders.all`.
 2. Déposer `logo-<id>.png` dans ce dossier.
 

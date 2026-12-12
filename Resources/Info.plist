@@ -21,13 +21,13 @@
     <string>AppIcon</string>
 
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>Votre position est utilisée pour détecter automatiquement le réseau WiFi des trains SNCF et Eurostar et économiser la batterie.</string>
+    <string>Votre position est utilisée pour détecter automatiquement le réseau WiFi embarqué (trains, Eurostar, ICE, avions) et économiser la batterie.</string>
 
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Votre position est utilisée pour détecter automatiquement le réseau WiFi des trains SNCF et Eurostar et économiser la batterie.</string>
+    <string>Votre position est utilisée pour détecter automatiquement le réseau WiFi embarqué (trains, Eurostar, ICE, avions) et économiser la batterie.</string>
 
     <key>NSLocationUsageDescription</key>
-    <string>Votre position est utilisée pour détecter automatiquement le réseau WiFi des trains SNCF et Eurostar et économiser la batterie.</string>
+    <string>Votre position est utilisée pour détecter automatiquement le réseau WiFi embarqué (trains, Eurostar, ICE, avions) et économiser la batterie.</string>
 
     <key>CFBundleVersion</key>
     <string>1</string>
